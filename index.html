@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course: English for International Trade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .module-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .module-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        .progress-bar-container {
+            background-color: #e5e7eb; /* gray-200 */
+            border-radius: 9999px;
+            height: 0.75rem; /* h-3 */
+            width: 100%;
+            overflow: hidden;
+            margin-top: 1rem; /* mt-4 */
+        }
+        .progress-bar {
+            height: 100%;
+            transition: width 0.5s ease-in-out;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-800">International Trade English</h1>
+            <div class="flex items-center">
+                <a id="dashboard-button" href="dashboard.html" class="hidden bg-green-500 text-white text-sm font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition-colors mr-4">Ver Dashboard</a>
+                <span id="user-email" class="text-sm text-gray-600 mr-4"></span>
+                <button id="logout-button" class="hidden bg-red-500 text-white text-sm font-bold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12">
+
+        <!-- Hero Section -->
+        <section class="text-center mb-16">
+            <div class="w-full h-64 bg-gray-200 rounded-lg overflow-hidden mb-6">
+                <img src="images/hero-banner.png" alt="International Trade Banner" class="w-full h-full object-cover">
+            </div>
+            <h2 class="text-4xl font-bold mb-2">Your Learning Mission Starts Now!</h2>
+            <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                Get ready to master the technical English for international trade. Each module is a level that brings you closer to becoming a global professional.
+            </p>
+        </section>
+
+        <!-- Modules Grid -->
+        <section>
+            <h3 class="text-3xl font-semibold text-center mb-10">Course Map: Track Your Progress</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                
+                <!-- Module 0 -->
+                <a href="module0.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block">
+                    <div class="p-6">
+                        <img src="images/module0-icon.png" alt="Module 0 Icon" class="w-20 h-20 mx-auto mb-4">
+                        <h4 class="text-xl font-bold text-center text-blue-700">Module 0</h4>
+                        <p class="text-center font-semibold text-gray-700">Vocabulary Foundations</p>
+                        <p class="text-sm text-gray-500 mt-2 text-center h-12">Learn the essential words and concepts for global trade.</p>
+                        <div class="progress-bar-container">
+                            <div id="module-0-progress" class="progress-bar bg-blue-500" style="width: 0%;"></div>
+                        </div>
+                        <p id="module-0-progress-text" class="text-xs text-center text-gray-500 mt-1">0% Complete</p>
+                    </div>
+                </a>
+
+                <!-- Module 1 -->
+                <a href="module1.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block">
+                    <div class="p-6">
+                        <img src="images/module1-icon.png" alt="Module 1 Icon" class="w-20 h-20 mx-auto mb-4">
+                        <h4 class="text-xl font-bold text-center text-teal-700">Module 1</h4>
+                        <p class="text-center font-semibold text-gray-700">My Role in Trade</p>
+                        <p class="text-sm text-gray-500 mt-2 text-center h-12">Describe your job and company processes using Present Simple.</p>
+                        <div class="progress-bar-container">
+                            <div id="module-1-progress" class="progress-bar bg-blue-500" style="width: 0%;"></div>
+                        </div>
+                        <p id="module-1-progress-text" class="text-xs text-center text-gray-500 mt-1">0% Complete</p>
+                    </div>
+                </a>
+
+                <!-- Module 2 -->
+                <a href="module2.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block">
+                    <div class="p-6">
+                        <img src="images/module2-icon.png" alt="Module 2 Icon" class="w-20 h-20 mx-auto mb-4">
+                        <h4 class="text-xl font-bold text-center text-green-700">Module 2</h4>
+                        <p class="text-center font-semibold text-gray-700">Analyzing Operations</p>
+                        <p class="text-sm text-gray-500 mt-2 text-center h-12">Report on past shipments and analyze market history.</p>
+                        <div class="progress-bar-container">
+                            <div id="module-2-progress" class="progress-bar bg-blue-500" style="width: 0%;"></div>
+                        </div>
+                        <p id="module-2-progress-text" class="text-xs text-center text-gray-500 mt-1">0% Complete</p>
+                    </div>
+                </a>
+
+                <!-- Module 3 -->
+                <a href="module3.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block">
+                    <div class="p-6">
+                        <img src="images/module3-icon.png" alt="Module 3 Icon" class="w-20 h-20 mx-auto mb-4">
+                        <h4 class="text-xl font-bold text-center text-orange-700">Module 3</h4>
+                        <p class="text-center font-semibold text-gray-700">Managing Activities</p>
+                        <p class="text-sm text-gray-500 mt-2 text-center h-12">Track ongoing activities and give real-time updates.</p>
+                        <div class="progress-bar-container">
+                            <div id="module-3-progress" class="progress-bar bg-blue-500" style="width: 0%;"></div>
+                        </div>
+                        <p id="module-3-progress-text" class="text-xs text-center text-gray-500 mt-1">0% Complete</p>
+                    </div>
+                </a>
+
+                <!-- Module 4 -->
+                <a href="module4.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block">
+                    <div class="p-6">
+                        <img src="images/module4-icon.png" alt="Module 4 Icon" class="w-20 h-20 mx-auto mb-4">
+                        <h4 class="text-xl font-bold text-center text-purple-700">Module 4</h4>
+                        <p class="text-center font-semibold text-gray-700">Future Planning</p>
+                        <p class="text-sm text-gray-500 mt-2 text-center h-12">Discuss future plans and make predictions for your business.</p>
+                        <div class="progress-bar-container">
+                            <div id="module-4-progress" class="progress-bar bg-blue-500" style="width: 0%;"></div>
+                        </div>
+                        <p id="module-4-progress-text" class="text-xs text-center text-gray-500 mt-1">0% Complete</p>
+                    </div>
+                </a>
+
+                <!-- Module 5 -->
+                <a href="module5.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block">
+                    <div class="p-6">
+                        <img src="images/module5-icon.png" alt="Module 5 Icon" class="w-20 h-20 mx-auto mb-4">
+                        <h4 class="text-xl font-bold text-center text-yellow-700">Module 5</h4>
+                        <p class="text-center font-semibold text-gray-700">Problem-Solving</p>
+                        <p class="text-sm text-gray-500 mt-2 text-center h-12">Identify problems and suggest effective solutions.</p>
+                        <div class="progress-bar-container">
+                            <div id="module-5-progress" class="progress-bar bg-blue-500" style="width: 0%;"></div>
+                        </div>
+                        <p id="module-5-progress-text" class="text-xs text-center text-gray-500 mt-1">0% Complete</p>
+                    </div>
+                </a>
+
+                <!-- Module 6 -->
+                <a href="module6.html" class="module-card bg-white rounded-xl shadow-lg overflow-hidden block col-span-1 md:col-span-2 lg:col-span-3 xl:col-span-1">
+                    <div class="p-6 bg-blue-900 text-white h-full flex flex-col justify-between">
+                        <div>
+                            <img src="images/module6-icon.png" alt="Module 6 Icon" class="w-20 h-20 mx-auto mb-4">
+                            <h4 class="text-xl font-bold text-center text-yellow-400">Final Mission</h4>
+                            <p class="text-center font-semibold">Full Simulation</p>
+                            <p class="text-sm text-gray-300 mt-2 text-center h-12">Manage a complete export operation from start to finish.</p>
+                        </div>
+                        <div>
+                            <div class="progress-bar-container bg-gray-600">
+                                <div id="module-6-progress" class="progress-bar bg-yellow-400" style="width: 0%;"></div>
+                            </div>
+                            <p id="module-6-progress-text" class="text-xs text-center text-gray-300 mt-1">0% Complete</p>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>&copy; 2024 - Technologist in International Trade Processes - SENA</p>
+        </div>
+    </footer>
+    
+    <!-- Scripts de Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBGnah47_rUYheY4fWyHA8kN2Jomy5ypac",
+        authDomain: "curso-ingles-comercio.firebaseapp.com",
+        projectId: "curso-ingles-comercio",
+        storageBucket: "curso-ingles-comercio.firebasestorage.app",
+        messagingSenderId: "425163009811",
+        appId: "1:425163009811:web:7a24ab52b6f78230cf34e6",
+        measurementId: "G-KCB17D88C0"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const userEmailSpan = document.getElementById('user-email');
+      const logoutButton = document.getElementById('logout-button');
+      const dashboardButton = document.getElementById('dashboard-button');
+
+      auth.onAuthStateChanged(async user => {
+          if (user) {
+              userEmailSpan.textContent = user.email;
+              logoutButton.classList.remove('hidden');
+              
+              // **CORRECCIÓN AQUÍ:** La búsqueda del rol debe hacerse en la colección 'users'
+              // usando el UID del documento, que ahora es el mismo que el auth uid.
+              const userDocRef = db.collection("users").doc(user.uid);
+              const userDoc = await userDocRef.get();
+
+              if (userDoc.exists && userDoc.data().role === 'teacher') {
+                  dashboardButton.classList.remove('hidden');
+              }
+
+              const userId = user.uid;
+              const progressRef = db.collection("studentProgress").doc(userId);
+
+              progressRef.get().then(doc => {
+                  if (doc.exists) {
+                      const progressData = doc.data();
+                      for (let i = 0; i <= 6; i++) {
+                          updateModuleProgress(i, progressData[`module${i}`]);
+                      }
+                  }
+              }).catch(error => {
+                  console.error("Error getting progress:", error);
+              });
+          } else {
+              window.location.href = 'login.html';
+          }
+      });
+
+      logoutButton.addEventListener('click', () => {
+          auth.signOut().then(() => {
+              window.location.href = 'login.html';
+          });
+      });
+
+      function updateModuleProgress(moduleNumber, moduleData) {
+          if (!moduleData) return;
+
+          const score = moduleData.score;
+          const total = moduleData.total;
+          const percentage = Math.round((score / total) * 100);
+
+          const progressBar = document.getElementById(`module-${moduleNumber}-progress`);
+          const progressText = document.getElementById(`module-${moduleNumber}-progress-text`);
+
+          if (progressBar && progressText) {
+              progressBar.style.width = `${percentage}%`;
+              progressText.textContent = `${percentage}% Complete`;
+              if (percentage === 100) {
+                  progressBar.classList.remove('bg-blue-500');
+                  progressBar.classList.add('bg-green-500');
+              }
+          }
+      }
+    </script>
+
+</body>
+</html>

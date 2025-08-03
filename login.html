@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - English Course</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+    <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg">
+        <img src="images/logo-sena.png" alt="SENA Logo" class="h-16 mx-auto mb-6">
+        <h2 id="form-title" class="text-2xl font-bold text-center text-gray-800 mb-4">Iniciar Sesión</h2>
+        <p id="form-subtitle" class="text-center text-gray-500 mb-8">Ingresa tus credenciales para acceder al curso.</p>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-6">
+            <div>
+                <label for="login-email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+                <input type="email" id="login-email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="login-password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+                <input type="password" id="login-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition-colors">Ingresar</button>
+        </form>
+
+        <!-- Register Form (hidden by default) -->
+        <form id="register-form" class="hidden space-y-4">
+            <div>
+                <label for="register-name" class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                <input type="text" id="register-name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="register-email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+                <input type="email" id="register-email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="register-password" class="block text-sm font-medium text-gray-700">Contraseña (mínimo 6 caracteres)</label>
+                <input type="password" id="register-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="register-group" class="block text-sm font-medium text-gray-700">Grupo (Ej: 2627000)</label>
+                <input type="text" id="register-group" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 transition-colors">Registrarse</button>
+        </form>
+
+        <div id="error-message" class="mt-4 text-center text-red-600 font-semibold h-6"></div>
+
+        <p class="mt-6 text-center text-sm text-gray-600">
+            <a href="#" id="toggle-link" class="font-medium text-blue-600 hover:text-blue-500">¿No tienes una cuenta? Regístrate aquí.</a>
+        </p>
+    </div>
+
+    <!-- Scripts de Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBGnah47_rUYheY4fWyHA8kN2Jomy5ypac",
+        authDomain: "curso-ingles-comercio.firebaseapp.com",
+        projectId: "curso-ingles-comercio",
+        storageBucket: "curso-ingles-comercio.firebasestorage.app",
+        messagingSenderId: "425163009811",
+        appId: "1:425163009811:web:7a24ab52b6f78230cf34e6",
+        measurementId: "G-KCB17D88C0"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const toggleLink = document.getElementById('toggle-link');
+      const formTitle = document.getElementById('form-title');
+      const formSubtitle = document.getElementById('form-subtitle');
+      const errorMessage = document.getElementById('error-message');
+
+      let isLogin = true;
+
+      toggleLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          isLogin = !isLogin;
+          loginForm.classList.toggle('hidden');
+          registerForm.classList.toggle('hidden');
+          
+          if (isLogin) {
+              formTitle.textContent = 'Iniciar Sesión';
+              formSubtitle.textContent = 'Ingresa tus credenciales para acceder al curso.';
+              toggleLink.textContent = '¿No tienes una cuenta? Regístrate aquí.';
+          } else {
+              formTitle.textContent = 'Crear Cuenta';
+              formSubtitle.textContent = 'Regístrate para comenzar tu aprendizaje.';
+              toggleLink.textContent = '¿Ya tienes una cuenta? Inicia sesión.';
+          }
+          errorMessage.textContent = '';
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('login-email').value;
+          const password = document.getElementById('login-password').value;
+          
+          auth.signInWithEmailAndPassword(email, password)
+              .then(async (userCredential) => {
+                  const user = userCredential.user;
+                  const userDoc = await db.collection('users').where('uid', '==', user.uid).get();
+                  if (!userDoc.empty && userDoc.docs[0].data().role === 'teacher') {
+                      window.location.href = 'dashboard.html';
+                  } else {
+                      window.location.href = 'index.html';
+                  }
+              })
+              .catch(error => {
+                  errorMessage.textContent = 'Error: ' + error.message;
+              });
+      });
+
+      registerForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('register-name').value;
+          const email = document.getElementById('register-email').value;
+          const password = document.getElementById('register-password').value;
+          const group = document.getElementById('register-group').value;
+
+          if (!group || !name) {
+              errorMessage.textContent = 'Por favor, completa todos los campos.';
+              return;
+          }
+
+          auth.createUserWithEmailAndPassword(email, password)
+              .then((userCredential) => {
+                  const user = userCredential.user;
+                  return db.collection('users').add({
+                      uid: user.uid,
+                      name: name,
+                      email: user.email,
+                      role: 'student',
+                      group: group
+                  });
+              })
+              .then(() => {
+                  window.location.href = 'index.html';
+              })
+              .catch(error => {
+                  errorMessage.textContent = 'Error: ' + error.message;
+              });
+      });
+    </script>
+</body>
+</html>

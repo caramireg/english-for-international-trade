@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 4: Final Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-btn { transition: background-color 0.2s, transform 0.2s; }
+        .option-btn:hover { transform: scale(1.03); }
+        .correct { background-color: #22c55e !important; color: white; border-color: #16a34a !important; }
+        .incorrect { background-color: #ef4444 !important; color: white; border-color: #dc2626 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-purple-800">Module 4 Final Quiz</h1>
+            <a href="module4.html" class="text-blue-600 hover:underline">← Back to Module 4</a>
+        </div>
+    </header>
+    <main class="container mx-auto px-6 py-10">
+        <section id="quiz-section">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <div id="quiz-header"><h2 id="question-title" class="text-2xl font-bold text-center mb-2"></h2></div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 my-6">
+                    <div id="progress-bar" class="bg-purple-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div id="quiz-container" class="text-center"></div>
+                <div id="feedback" class="mt-6 text-center font-bold h-6"></div>
+            </div>
+        </section>
+        <section id="results-section" class="hidden text-center mt-12">
+             <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-green-600 mb-4">Quiz Complete!</h2>
+                <p class="text-gray-700 mb-6 text-xl">Your final score is:</p>
+                <p id="final-score" class="text-5xl font-bold text-blue-800 mb-8"></p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="startQuiz()" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700">Try Again</button>
+                    <a href="index.html" class="bg-gray-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-700">Back to Course Map</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBGnah47_rUYheY4fWyHA8kN2Jomy5ypac",
+        authDomain: "curso-ingles-comercio.firebaseapp.com",
+        projectId: "curso-ingles-comercio",
+        storageBucket: "curso-ingles-comercio.firebasestorage.app",
+        messagingSenderId: "425163009811",
+        appId: "1:425163009811:web:7a24ab52b6f78230cf34e6",
+        measurementId: "G-KCB17D88C0"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+    </script>
+    <script>
+        const fullQuestionPool = [
+            { type: 'grammar', prompt: 'Choose the best option for a plan.', question: 'We _______ a new marketing strategy next month.', options: ['are going to plan', 'will plan'], correctAnswer: 'are going to plan' },
+            { type: 'grammar', prompt: 'Choose the best option for a prediction.', question: 'I think the new product _______ be very successful.', options: ['is going to', 'will'], correctAnswer: 'will' },
+            { type: 'grammar', prompt: 'Choose the best option for a spontaneous decision.', question: 'The phone is ringing. I _______ answer it.', options: ['am going to', 'will'], correctAnswer: 'will' },
+            { type: 'grammar', prompt: 'Choose the best option for a future plan.', question: 'She _______ the client in Germany next week.', options: ['is going to visit', 'will visit'], correctAnswer: 'is going to visit' },
+            { type: 'grammar', prompt: 'Choose the correct form.', question: 'They _______ going to expand into a new market.', options: ['is', 'are', 'am'], correctAnswer: 'are' },
+            { type: 'grammar', prompt: 'Choose the correct form.', question: 'He _______ not going to attend the trade fair.', options: ['is', 'are', 'am'], correctAnswer: 'is' },
+            { type: 'grammar', prompt: 'Choose the correct form.', question: '_______ you going to launch the campaign soon?', options: ['Is', 'Are', 'Am'], correctAnswer: 'Are' },
+            { type: 'grammar', prompt: 'Choose the correct negative form.', question: "The shipment _______ arrive on time if there is a storm.", options: ["willn't", "won't"], correctAnswer: "won't" },
+            { type: 'grammar', prompt: 'Choose the correct question form.', question: '_______ they confirm the budget tomorrow?', options: ['Will', 'Do'], correctAnswer: 'Will' },
+            { type: 'grammar', prompt: 'Choose the correct structure.', question: 'What _______ you _______ do about the projection?', options: ['are, going to', 'will, going to'], correctAnswer: 'are, going to' },
+            { type: 'grammar', prompt: 'Choose the correct structure.', question: 'I _______ call the supplier right now.', options: ['am going to', 'will'], correctAnswer: 'will' },
+            { type: 'grammar', prompt: 'Choose the correct structure.', question: 'Look at the dark clouds. It _______ rain.', options: ['is going to', 'will'], correctAnswer: 'is going to' },
+            { type: 'vocab', prompt: 'Which verb means "to start something new, like a product"?', question: 'The company will _______ a new line of merchandise in May.', options: ['launch', 'plan', 'attend', 'visit'], correctAnswer: 'launch' },
+            { type: 'vocab', prompt: 'Which verb means "to make a business or market bigger"?', question: 'Our goal for 2026 is to _______ into Asia.', options: ['expand', 'visit', 'attend', 'plan'], correctAnswer: 'expand' },
+            { type: 'vocab', prompt: 'Which verb means "to be present at an event"?', question: 'Are you going to _______ the conference next week?', options: ['attend', 'visit', 'launch', 'expand'], correctAnswer: 'attend' },
+            { type: 'vocab', prompt: 'Which verb means "to go to a place to see a person"?', question: 'I will _______ our most important client in person.', options: ['visit', 'attend', 'plan', 'launch'], correctAnswer: 'visit' },
+            { type: 'vocab', prompt: 'Which verb means "to prepare for a future activity"?', question: 'We need to _______ the budget for the next quarter.', options: ['plan', 'expand', 'attend', 'launch'], correctAnswer: 'plan' },
+            { type: 'vocab', prompt: 'This word means a financial plan for the future.', question: 'The _______ for the new project is very high.', options: ['Budget', 'Forecast', 'Plan', 'Projection'], correctAnswer: 'Budget' },
+            { type: 'vocab', prompt: 'This word means a calculation about future sales or trends.', question: 'The sales _______ for next year is very positive.', options: ['Forecast', 'Budget', 'Plan', 'Visit'], correctAnswer: 'Forecast' },
+            { type: 'vocab', prompt: 'Which verb means "to make a business bigger"?', question: 'They are going to _______ their operations to two new countries.', options: ['expand', 'attend', 'visit', 'launch'], correctAnswer: 'expand' }
+        ];
+        let quizQuestions = [], currentQuestionIndex = 0, totalScore = 0;
+        const quizSection = document.getElementById('quiz-section'), resultsSection = document.getElementById('results-section'), questionTitle = document.getElementById('question-title'), progressBar = document.getElementById('progress-bar'), quizContainer = document.getElementById('quiz-container'), feedback = document.getElementById('feedback'), finalScore = document.getElementById('final-score');
+        function shuffleArray(array) { return array.sort(() => Math.random() - 0.5); }
+        function startQuiz() {
+            quizSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            quizQuestions = shuffleArray([...fullQuestionPool]).slice(0, 15);
+            currentQuestionIndex = 0;
+            totalScore = 0;
+            loadQuestion();
+        }
+        function updateProgressBar() { progressBar.style.width = `${((currentQuestionIndex) / quizQuestions.length) * 100}%`; }
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                showResults();
+                return;
+            }
+            updateProgressBar();
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            feedback.textContent = '';
+            questionTitle.textContent = currentQuestion.prompt;
+            let questionHTML = `<p class="text-2xl text-gray-700 my-12 p-4 bg-gray-50 rounded-lg">${currentQuestion.question.replace('_______', '<span class="font-bold text-blue-600">_______</span>')}</p>`;
+            let optionsHTML = '';
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+            shuffledOptions.forEach(option => {
+                optionsHTML += `<button class="option-btn bg-white border-2 border-gray-300 p-4 rounded-lg font-semibold hover:bg-blue-100 hover:border-blue-400">${option}</button>`;
+            });
+            quizContainer.innerHTML = `${questionHTML}<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">${optionsHTML}</div>`;
+            document.querySelectorAll('.option-btn').forEach(button => {
+                button.onclick = () => checkAnswer(button.textContent, currentQuestion.correctAnswer, button);
+            });
+        }
+        function checkAnswer(selectedOption, correctAnswer, button) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            if (selectedOption === correctAnswer) {
+                feedback.textContent = 'Correct!';
+                feedback.className = 'mt-6 text-center font-bold h-6 text-green-600';
+                button.classList.add('correct');
+                totalScore++;
+            } else {
+                feedback.textContent = `Not quite. The correct answer is ${correctAnswer}.`;
+                feedback.className = 'mt-6 text-center font-bold h-6 text-red-600';
+                button.classList.add('incorrect');
+                buttons.forEach(btn => { if (btn.textContent === correctAnswer) btn.classList.add('correct'); });
+            }
+            currentQuestionIndex++;
+            setTimeout(loadQuestion, 2000);
+        }
+        function showResults() {
+            updateProgressBar();
+            setTimeout(() => {
+                quizSection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                finalScore.textContent = `${totalScore} / ${quizQuestions.length}`;
+                const user = auth.currentUser;
+                if (user) {
+                    const userId = user.uid;
+                    const moduleNumber = 4;
+                    db.collection("studentProgress").doc(userId).set({
+                        [`module${moduleNumber}`]: { score: totalScore, total: quizQuestions.length }
+                    }, { merge: true });
+                }
+            }, 500);
+        }
+        document.addEventListener('DOMContentLoaded', startQuiz);
+    </script>
+</body>
+</html>

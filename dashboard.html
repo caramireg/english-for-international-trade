@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard del Profesor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        th { background-color: #f3f4f6; }
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-800">Dashboard del Profesor</h1>
+            <div class="flex items-center space-x-4">
+                <a href="index.html" class="text-blue-600 font-semibold hover:underline text-sm">Volver al Curso</a>
+                <span id="user-email" class="text-sm text-gray-600"></span>
+                <button id="logout-button" class="hidden bg-red-500 text-white text-sm font-bold py-2 px-4 rounded-lg hover:bg-red-600">Cerrar Sesión</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-10">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold">Gestión de Usuarios</h2>
+            <button id="add-user-button" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">Agregar Usuario</button>
+        </div>
+
+        <!-- Tabla de Estudiantes -->
+        <div class="mb-12">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-semibold">Progreso de Estudiantes</h3>
+                <div class="flex items-center space-x-2">
+                    <label for="group-filter" class="text-sm font-medium">Filtrar por Grupo:</label>
+                    <select id="group-filter" class="rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50">
+                        <option value="all">Todos los grupos</option>
+                    </select>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr>
+                            <th class="p-3">Estudiante</th>
+                            <th class="p-3">Grupo</th>
+                            <th class="p-3 text-center">Módulo 0</th>
+                            <th class="p-3 text-center">Módulo 1</th>
+                            <th class="p-3 text-center">Módulo 2</th>
+                            <th class="p-3 text-center">Módulo 3</th>
+                            <th class="p-3 text-center">Módulo 4</th>
+                            <th class="p-3 text-center">Módulo 5</th>
+                            <th class="p-3 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body">
+                        <!-- Filas de estudiantes se insertarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabla de Profesores -->
+        <div>
+            <h3 class="text-2xl font-semibold mb-4">Gestión de Profesores</h3>
+            <div class="bg-white p-6 rounded-xl shadow-lg overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr>
+                            <th class="p-3">Profesor</th>
+                            <th class="p-3">Correo</th>
+                            <th class="p-3">Grupo</th>
+                            <th class="p-3 text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachers-table-body">
+                        <!-- Filas de profesores se insertarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para Agregar/Editar Usuario -->
+    <div id="user-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
+            <h2 id="modal-title" class="text-2xl font-bold mb-6">Agregar Nuevo Usuario</h2>
+            <form id="user-form">
+                <input type="hidden" id="user-id">
+                <div class="space-y-4">
+                    <div>
+                        <label for="user-name" class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                        <input type="text" id="user-name" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="user-email-input" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+                        <input type="email" id="user-email-input" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div id="password-field">
+                        <label for="user-password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+                        <input type="password" id="user-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="user-group" class="block text-sm font-medium text-gray-700">Grupo</label>
+                        <input type="text" id="user-group" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                    </div>
+                    <div>
+                        <label for="user-role" class="block text-sm font-medium text-gray-700">Rol</label>
+                        <select id="user-role" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm">
+                            <option value="student">Estudiante</option>
+                            <option value="teacher">Profesor</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mt-8 flex justify-end space-x-4">
+                    <button type="button" id="cancel-button" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300">Cancelar</button>
+                    <button type="submit" class="bg-green-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-700">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts de Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBGnah47_rUYheY4fWyHA8kN2Jomy5ypac",
+        authDomain: "curso-ingles-comercio.firebaseapp.com",
+        projectId: "curso-ingles-comercio",
+        storageBucket: "curso-ingles-comercio.firebasestorage.app",
+        messagingSenderId: "425163009811",
+        appId: "1:425163009811:web:7a24ab52b6f78230cf34e6",
+        measurementId: "G-KCB17D88C0"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      // Elementos del DOM
+      const userEmailSpan = document.getElementById('user-email');
+      const logoutButton = document.getElementById('logout-button');
+      const studentsTableBody = document.getElementById('students-table-body');
+      const teachersTableBody = document.getElementById('teachers-table-body');
+      const groupFilter = document.getElementById('group-filter');
+      const addUserButton = document.getElementById('add-user-button');
+      const userModal = document.getElementById('user-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const userForm = document.getElementById('user-form');
+      const cancelButton = document.getElementById('cancel-button');
+      const passwordField = document.getElementById('password-field');
+
+      let allUsersData = [];
+
+      // Lógica de Autenticación y Carga de Datos
+      auth.onAuthStateChanged(async user => {
+          if (user) {
+              userEmailSpan.textContent = user.email;
+              logoutButton.classList.remove('hidden');
+
+              const userDocRef = db.collection("users").doc(user.uid);
+              const userDoc = await userDocRef.get();
+
+              if (!userDoc.exists || userDoc.data().role !== 'teacher') {
+                  window.location.href = 'index.html';
+                  return;
+              }
+
+              await loadInitialData();
+          } else {
+              window.location.href = 'login.html';
+          }
+      });
+      
+      async function loadInitialData() {
+        await fetchAllUsersData();
+        populateGroupFilter();
+        renderTables();
+      }
+
+      logoutButton.addEventListener('click', () => {
+          auth.signOut().then(() => {
+              window.location.href = 'login.html';
+          });
+      });
+
+      groupFilter.addEventListener('change', () => {
+          renderTables(groupFilter.value);
+      });
+
+      // Lógica del Modal
+      function openModal(mode = 'add', user = null) {
+          userForm.reset();
+          document.getElementById('user-id').value = '';
+          if (mode === 'add') {
+              modalTitle.textContent = 'Agregar Nuevo Usuario';
+              passwordField.style.display = 'block';
+              document.getElementById('user-password').required = true;
+              document.getElementById('user-email-input').disabled = false;
+          } else if (mode === 'edit' && user) {
+              modalTitle.textContent = 'Editar Usuario';
+              document.getElementById('user-id').value = user.uid;
+              document.getElementById('user-name').value = user.name;
+              document.getElementById('user-email-input').value = user.email;
+              document.getElementById('user-group').value = user.group;
+              document.getElementById('user-role').value = user.role;
+              passwordField.style.display = 'none';
+              document.getElementById('user-password').required = false;
+              document.getElementById('user-email-input').disabled = true;
+          }
+          userModal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+          userModal.classList.add('hidden');
+      }
+
+      addUserButton.addEventListener('click', () => openModal('add'));
+      cancelButton.addEventListener('click', closeModal);
+
+      // Lógica para Guardar Usuario (Crear/Editar)
+      userForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const id = document.getElementById('user-id').value;
+          const name = document.getElementById('user-name').value;
+          const email = document.getElementById('user-email-input').value;
+          const password = document.getElementById('user-password').value;
+          const group = document.getElementById('user-group').value;
+          const role = document.getElementById('user-role').value;
+
+          if (id) { // Modo Editar
+              try {
+                  await db.collection('users').doc(id).update({ name, group, role });
+                  alert('Usuario actualizado con éxito.');
+                  await loadInitialData();
+                  closeModal();
+              } catch (error) {
+                  console.error("Error al actualizar usuario:", error);
+                  alert('Error al actualizar. Por favor, inténtalo de nuevo.');
+              }
+          } else { // Modo Agregar
+              try {
+                  const tempApp = firebase.initializeApp(firebaseConfig, 'Secondary');
+                  const tempAuth = tempApp.auth();
+                  const userCredential = await tempAuth.createUserWithEmailAndPassword(email, password);
+                  const user = userCredential.user;
+
+                  await db.collection('users').doc(user.uid).set({
+                      uid: user.uid,
+                      name: name,
+                      email: email,
+                      role: role,
+                      group: group
+                  });
+                  await tempAuth.signOut();
+                  await tempApp.delete();
+                  alert('Usuario creado con éxito.');
+                  await loadInitialData();
+                  closeModal();
+              } catch (error) {
+                  console.error("Error al crear usuario:", error);
+                  alert('Error al crear: ' + error.message);
+              }
+          }
+      });
+      
+      // Lógica para Eliminar Usuario
+      async function deleteUser(uid, name) {
+          if (confirm(`¿Estás seguro de que quieres eliminar a ${name}? Esta acción no se puede deshacer.`)) {
+              try {
+                  await db.collection('users').doc(uid).delete();
+                  await db.collection('studentProgress').doc(uid).delete();
+                  alert('Usuario eliminado de la base de datos. La cuenta de acceso (Authentication) debe eliminarse manualmente desde la consola de Firebase.');
+                  await loadInitialData();
+              } catch (error) {
+                  console.error("Error al eliminar usuario:", error);
+                  alert('Error al eliminar. Por favor, inténtalo de nuevo.');
+              }
+          }
+      }
+
+      // Lógica de la Tabla
+      async function fetchAllUsersData() {
+          try {
+              const [progressSnapshot, usersSnapshot] = await Promise.all([
+                  db.collection('studentProgress').get(),
+                  db.collection('users').get()
+              ]);
+
+              const progressData = {};
+              progressSnapshot.forEach(doc => {
+                  progressData[doc.id] = doc.data();
+              });
+
+              allUsersData = [];
+              usersSnapshot.forEach(doc => {
+                  const userData = doc.data();
+                  allUsersData.push({
+                      uid: doc.id, 
+                      name: userData.name || userData.email,
+                      email: userData.email,
+                      role: userData.role,
+                      group: userData.group || 'N/A',
+                      progress: progressData[doc.id] || {}
+                  });
+              });
+          } catch (error) {
+              console.error("Error cargando datos de usuarios:", error);
+              studentsTableBody.innerHTML = '<tr><td colspan="9" class="text-center p-8 text-red-500">Error al cargar los datos.</td></tr>';
+              teachersTableBody.innerHTML = '<tr><td colspan="4" class="text-center p-8 text-red-500">Error al cargar los datos.</td></tr>';
+          }
+      }
+
+      function populateGroupFilter() {
+          const studentGroups = allUsersData.filter(user => user.role === 'student').map(user => user.group);
+          const groups = [...new Set(studentGroups)].sort();
+          groupFilter.innerHTML = '<option value="all">Todos los grupos</option>';
+          groups.forEach(group => {
+              const option = document.createElement('option');
+              option.value = group;
+              option.textContent = group;
+              groupFilter.appendChild(option);
+          });
+      }
+
+      function renderTables(selectedGroup = 'all') {
+          renderStudentsTable(selectedGroup);
+          renderTeachersTable();
+      }
+
+      function renderStudentsTable(selectedGroup) {
+          studentsTableBody.innerHTML = '';
+          const students = allUsersData.filter(user => user.role === 'student');
+          
+          const filteredStudents = (selectedGroup === 'all')
+              ? students
+              : students.filter(user => user.group === selectedGroup);
+
+          if (filteredStudents.length === 0) {
+              studentsTableBody.innerHTML = '<tr><td colspan="9" class="text-center p-8 text-gray-500">No hay estudiantes en este grupo.</td></tr>';
+              return;
+          }
+
+          filteredStudents.forEach(user => {
+              const row = document.createElement('tr');
+              row.className = 'border-b';
+              let rowHTML = `<td class="p-3 font-semibold">${user.name}</td><td class="p-3 text-gray-600">${user.group}</td>`;
+              for (let i = 0; i <= 5; i++) {
+                  const module = user.progress[`module${i}`];
+                  if (module) {
+                      const percentage = Math.round((module.score / module.total) * 100);
+                      const color = percentage === 100 ? 'text-green-600' : 'text-blue-600';
+                      rowHTML += `<td class="p-3 text-center font-bold ${color}">${percentage}%</td>`;
+                  } else {
+                      rowHTML += `<td class="p-3 text-center text-gray-400">0%</td>`;
+                  }
+              }
+              rowHTML += `<td class="p-3 text-center space-x-2"><button class="edit-btn text-blue-500 hover:underline text-sm" data-uid="${user.uid}">Editar</button><button class="delete-btn text-red-500 hover:underline text-sm" data-uid="${user.uid}" data-name="${user.name}">Eliminar</button></td>`;
+              row.innerHTML = rowHTML;
+              studentsTableBody.appendChild(row);
+          });
+          addTableButtonListeners();
+      }
+
+      function renderTeachersTable() {
+          teachersTableBody.innerHTML = '';
+          const teachers = allUsersData.filter(user => user.role === 'teacher');
+
+          if (teachers.length === 0) {
+              teachersTableBody.innerHTML = '<tr><td colspan="4" class="text-center p-8 text-gray-500">No hay profesores registrados.</td></tr>';
+              return;
+          }
+
+          teachers.forEach(user => {
+              const row = document.createElement('tr');
+              row.className = 'border-b';
+              let rowHTML = `<td class="p-3 font-semibold">${user.name}</td>`;
+              rowHTML += `<td class="p-3 text-gray-600">${user.email}</td>`;
+              rowHTML += `<td class="p-3 text-gray-600">${user.group}</td>`;
+              rowHTML += `<td class="p-3 text-center space-x-2"><button class="edit-btn text-blue-500 hover:underline text-sm" data-uid="${user.uid}">Editar</button><button class="delete-btn text-red-500 hover:underline text-sm" data-uid="${user.uid}" data-name="${user.name}">Eliminar</button></td>`;
+              row.innerHTML = rowHTML;
+              teachersTableBody.appendChild(row);
+          });
+          addTableButtonListeners();
+      }
+
+      function addTableButtonListeners() {
+          document.querySelectorAll('.edit-btn').forEach(button => {
+              button.addEventListener('click', (e) => {
+                  const uid = e.target.dataset.uid;
+                  const user = allUsersData.find(u => u.uid === uid);
+                  openModal('edit', user);
+              });
+          });
+          document.querySelectorAll('.delete-btn').forEach(button => {
+              button.addEventListener('click', (e) => {
+                  const uid = e.target.dataset.uid;
+                  const name = e.target.dataset.name;
+                  deleteUser(uid, name);
+              });
+          });
+      }
+    </script>
+</body>
+</html>
+

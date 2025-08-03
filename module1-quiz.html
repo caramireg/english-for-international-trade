@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 1: Final Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-btn { transition: background-color 0.2s, transform 0.2s; }
+        .option-btn:hover { transform: scale(1.03); }
+        .correct { background-color: #22c55e !important; color: white; border-color: #16a34a !important; }
+        .incorrect { background-color: #ef4444 !important; color: white; border-color: #dc2626 !important; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-teal-800">Module 1 Final Quiz</h1>
+            <a href="module1.html" class="text-blue-600 hover:underline">← Back to Module 1</a>
+        </div>
+    </header>
+    <main class="container mx-auto px-6 py-10">
+        <section id="quiz-section">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <div id="quiz-header"><h2 id="question-title" class="text-2xl font-bold text-center mb-2"></h2></div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 my-6">
+                    <div id="progress-bar" class="bg-teal-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div id="quiz-container" class="text-center"></div>
+                <div id="feedback" class="mt-6 text-center font-bold h-6"></div>
+            </div>
+        </section>
+        <section id="results-section" class="hidden text-center mt-12">
+             <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-green-600 mb-4">Quiz Complete!</h2>
+                <p class="text-gray-700 mb-6 text-xl">Your final score is:</p>
+                <p id="final-score" class="text-5xl font-bold text-blue-800 mb-8"></p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="startQuiz()" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700">Try Again</button>
+                    <a href="index.html" class="bg-gray-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-700">Back to Course Map</a>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBGnah47_rUYheY4fWyHA8kN2Jomy5ypac",
+        authDomain: "curso-ingles-comercio.firebaseapp.com",
+        projectId: "curso-ingles-comercio",
+        storageBucket: "curso-ingles-comercio.firebasestorage.app",
+        messagingSenderId: "425163009811",
+        appId: "1:425163009811:web:7a24ab52b6f78230cf34e6",
+        measurementId: "G-KCB17D88C0"
+      };
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+    </script>
+    <script>
+        const fullQuestionPool = [
+            { type: 'grammar', prompt: 'Choose the correct verb form.', question: 'He _______ invoices every afternoon.', options: ['process', 'processes'], correctAnswer: 'processes' },
+            { type: 'grammar', prompt: 'Choose the correct verb form.', question: 'They _______ the sales team.', options: ['support', 'supports'], correctAnswer: 'support' },
+            { type: 'grammar', prompt: 'Choose the correct verb form.', question: 'The logistics department _______ with suppliers.', options: ['coordinate', 'coordinates'], correctAnswer: 'coordinates' },
+            { type: 'grammar', prompt: 'Choose the correct verb form.', question: 'I _______ the necessary documents.', options: ['prepare', 'prepares'], correctAnswer: 'prepare' },
+            { type: 'grammar', prompt: 'Choose the correct verb form.', question: 'She _______ the supply chain is efficient.', options: ['ensure', 'ensures'], correctAnswer: 'ensures' },
+            { type: 'grammar', prompt: 'Choose the correct auxiliary verb.', question: '_______ you coordinate with customs?', options: ['Do', 'Does'], correctAnswer: 'Do' },
+            { type: 'grammar', prompt: 'Choose the correct auxiliary verb.', question: 'She _______ not work on weekends.', options: ['do', 'does'], correctAnswer: 'does' },
+            { type: 'grammar', prompt: 'Choose the correct auxiliary verb.', question: 'We _______ not handle marketing.', options: ['do', 'does'], correctAnswer: 'do' },
+            { type: 'grammar', prompt: 'Choose the correct auxiliary verb.', question: '_______ the company export merchandise?', options: ['Do', 'Does'], correctAnswer: 'Does' },
+            { type: 'grammar', prompt: 'Choose the correct auxiliary verb.', question: 'He _______ not prepare the pro forma invoice.', options: ['do', 'does'], correctAnswer: 'does' },
+            { type: 'grammar', prompt: 'Choose the correct WH- question structure.', question: 'What documents _______ you prepare?', options: ['do', 'does'], correctAnswer: 'do' },
+            { type: 'grammar', prompt: 'Choose the correct WH- question structure.', question: 'Where _______ she work?', options: ['do', 'does'], correctAnswer: 'does' },
+            { type: 'grammar', prompt: 'Choose the correct WH- question structure.', question: 'When _______ they ship the products?', options: ['do', 'does'], correctAnswer: 'do' },
+            { type: 'grammar', prompt: 'Choose the correct WH- question structure.', question: 'Who _______ he support in the office?', options: ['do', 'does'], correctAnswer: 'does' },
+            { type: 'vocab', prompt: 'This action means to get documents ready.', img: 'images/grammar-affirmative-negative.png', options: ['prepare', 'process', 'support'], correctAnswer: 'prepare' },
+            { type: 'vocab', prompt: 'This action means to organize activities with other people or departments.', img: 'images/vocab-supply-chain.png', options: ['coordinate', 'ensure', 'declare'], correctAnswer: 'coordinate' },
+            { type: 'vocab', prompt: 'This action means to handle or manage a task, like an invoice.', img: 'images/vocab-pro-forma-invoice.png', options: ['process', 'support', 'ship'], correctAnswer: 'process' },
+            { type: 'vocab', prompt: 'This action means to help or assist a team.', img: 'images/grammar-interrogative.png', options: ['support', 'prepare', 'coordinate'], correctAnswer: 'support' },
+            { type: 'vocab', prompt: 'This action means to make sure something happens correctly.', img: 'images/vocab-certificate-of-origin.png', options: ['ensure', 'process', 'support'], correctAnswer: 'ensure' },
+            { type: 'vocab', prompt: 'This is the department for transport and delivery.', img: 'images/cat-logistics-transport.png', options: ['Logistics Department', 'Sales Department', 'Customs'], correctAnswer: 'Logistics Department' }
+        ];
+        let quizQuestions = [], currentQuestionIndex = 0, totalScore = 0;
+        const quizSection = document.getElementById('quiz-section'), resultsSection = document.getElementById('results-section'), questionTitle = document.getElementById('question-title'), progressBar = document.getElementById('progress-bar'), quizContainer = document.getElementById('quiz-container'), feedback = document.getElementById('feedback'), finalScore = document.getElementById('final-score');
+        function shuffleArray(array) { return array.sort(() => Math.random() - 0.5); }
+        function startQuiz() {
+            quizSection.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            quizQuestions = shuffleArray([...fullQuestionPool]).slice(0, 15);
+            currentQuestionIndex = 0;
+            totalScore = 0;
+            loadQuestion();
+        }
+        function updateProgressBar() { progressBar.style.width = `${((currentQuestionIndex) / quizQuestions.length) * 100}%`; }
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                showResults();
+                return;
+            }
+            updateProgressBar();
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            feedback.textContent = '';
+            questionTitle.textContent = currentQuestion.prompt;
+            let questionHTML = '';
+            if (currentQuestion.type === 'grammar') {
+                questionHTML = `<p class="text-2xl text-gray-700 my-12 p-4 bg-gray-50 rounded-lg">${currentQuestion.question.replace('_______', '<span class="font-bold text-blue-600">_______</span>')}</p>`;
+            } else if (currentQuestion.type === 'vocab') {
+                questionHTML = `<img src="${currentQuestion.img}" alt="Vocabulary Hint" class="w-40 h-40 mx-auto mb-4 rounded-lg object-cover bg-white p-2 border">`;
+            }
+            let optionsHTML = '';
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+            shuffledOptions.forEach(option => {
+                optionsHTML += `<button class="option-btn bg-white border-2 border-gray-300 p-4 rounded-lg font-semibold hover:bg-blue-100 hover:border-blue-400">${option}</button>`;
+            });
+            quizContainer.innerHTML = `${questionHTML}<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">${optionsHTML}</div>`;
+            document.querySelectorAll('.option-btn').forEach(button => {
+                button.onclick = () => checkAnswer(button.textContent, currentQuestion.correctAnswer, button);
+            });
+        }
+        function checkAnswer(selectedOption, correctAnswer, button) {
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            if (selectedOption === correctAnswer) {
+                feedback.textContent = 'Correct!';
+                feedback.className = 'mt-6 text-center font-bold h-6 text-green-600';
+                button.classList.add('correct');
+                totalScore++;
+            } else {
+                feedback.textContent = `Not quite. The correct answer is ${correctAnswer}.`;
+                feedback.className = 'mt-6 text-center font-bold h-6 text-red-600';
+                button.classList.add('incorrect');
+                buttons.forEach(btn => { if (btn.textContent === correctAnswer) btn.classList.add('correct'); });
+            }
+            currentQuestionIndex++;
+            setTimeout(loadQuestion, 2000);
+        }
+        function showResults() {
+            updateProgressBar();
+            setTimeout(() => {
+                quizSection.classList.add('hidden');
+                resultsSection.classList.remove('hidden');
+                finalScore.textContent = `${totalScore} / ${quizQuestions.length}`;
+                const user = auth.currentUser;
+                if (user) {
+                    const userId = user.uid;
+                    const moduleNumber = 1;
+                    db.collection("studentProgress").doc(userId).set({
+                        [`module${moduleNumber}`]: { score: totalScore, total: quizQuestions.length }
+                    }, { merge: true });
+                }
+            }, 500);
+        }
+        document.addEventListener('DOMContentLoaded', startQuiz);
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity: Grammar Practice (Present Continuous)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        #sentence-drop-zone {
+            min-height: 5rem;
+            border-style: dashed;
+        }
+        .word-tag {
+            cursor: grab;
+            transition: background-color 0.2s;
+        }
+        .word-tag:active {
+            cursor: grabbing;
+        }
+        .drag-over {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        .feedback-correct {
+            border-color: #22c55e !important;
+            background-color: #dcfce7 !important;
+        }
+        .feedback-incorrect {
+            border-color: #ef4444 !important;
+            background-color: #fee2e2 !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-blue-800">Activity: Grammar Practice</h1>
+            <a href="module3.html" class="text-blue-600 hover:underline">← Back to Module 3</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-10">
+        <div id="activity-container" class="max-w-3xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-orange-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div id="exercise-content">
+                <!-- Exercise will be loaded here by JS -->
+            </div>
+
+            <div id="feedback-container" class="mt-4 h-12"></div>
+
+            <div class="mt-6 text-center">
+                <button id="check-button" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors">Check</button>
+                <button id="next-button" class="hidden bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition-colors">Next →</button>
+            </div>
+        </div>
+
+        <!-- Completion Message -->
+        <section id="completion-section" class="hidden text-center mt-12">
+             <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-green-600 mb-4">Great Job!</h2>
+                <p class="text-gray-700 mb-6">You have completed the grammar practice for the Present Continuous.</p>
+                <a href="module3.html" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                    Back to Module 3
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const exercises = [
+            {
+                type: 'complete',
+                structure: 'Affirmative (+)',
+                prompt: 'Complete the sentence with the correct form.',
+                sentence: ['The team ', ' the container right now.'],
+                options: ['is loading', 'are loading'],
+                correctAnswer: 'is loading'
+            },
+            {
+                type: 'order',
+                structure: 'Affirmative (+)',
+                prompt: 'Order the words to make a correct sentence.',
+                words: ['I', 'am', 'the', 'documents', 'checking'],
+                correctAnswer: 'I am checking the documents'
+            },
+            {
+                type: 'complete',
+                structure: 'Negative (-)',
+                prompt: 'Complete the sentence with the correct form.',
+                sentence: ["We ", " to Asia this week."],
+                options: ["is not sailing", "are not sailing"],
+                correctAnswer: "are not sailing"
+            },
+            {
+                type: 'order',
+                structure: 'Negative (-)',
+                prompt: 'Order the words to make a correct sentence.',
+                words: ['not', 'He', 'is', 'the', 'price', 'negotiating'],
+                correctAnswer: 'He is not negotiating the price'
+            },
+            {
+                type: 'complete',
+                structure: 'Yes/No Questions (?)',
+                prompt: 'Complete the question with the correct form.',
+                sentence: [' she ', ' the order?'],
+                options: ['Is, processing', 'Are, processing'],
+                correctAnswer: 'Is, processing'
+            },
+            {
+                type: 'order',
+                structure: 'Yes/No Questions (?)',
+                prompt: 'Order the words to make a correct question.',
+                words: ['tracking', 'the', 'shipment', 'Are', 'you', '?'],
+                correctAnswer: 'Are you tracking the shipment ?'
+            },
+            {
+                type: 'complete',
+                structure: 'Information Questions (WH-)',
+                prompt: 'Complete the question with the correct form.',
+                sentence: ['What ', ' you ', '?'],
+                options: ['are, doing', 'is, doing'],
+                correctAnswer: 'are, doing'
+            },
+            {
+                type: 'order',
+                structure: 'Information Questions (WH-)',
+                prompt: 'Order the words to make a correct question.',
+                words: ['is', 'Why', 'the', 'container', 'waiting', '?'],
+                correctAnswer: 'Why is the container waiting ?'
+            }
+        ];
+
+        let currentExerciseIndex = 0;
+        const exerciseContent = document.getElementById('exercise-content');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const checkButton = document.getElementById('check-button');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const activityContainer = document.getElementById('activity-container');
+        const completionSection = document.getElementById('completion-section');
+
+        function loadExercise() {
+            feedbackContainer.innerHTML = '';
+            checkButton.classList.remove('hidden');
+            nextButton.classList.add('hidden');
+            checkButton.disabled = false;
+
+            if (currentExerciseIndex >= exercises.length) {
+                activityContainer.classList.add('hidden');
+                completionSection.classList.remove('hidden');
+                return;
+            }
+
+            const exercise = exercises[currentExerciseIndex];
+            const progressPercentage = (currentExerciseIndex / exercises.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+
+            if (exercise.type === 'complete') {
+                renderCompleteExercise(exercise);
+            } else if (exercise.type === 'order') {
+                renderOrderExercise(exercise);
+            }
+        }
+
+        function renderCompleteExercise(exercise) {
+            let optionsHTML = '';
+            exercise.options.forEach(option => {
+                optionsHTML += `<button class="option-button mx-2 px-4 py-2 bg-white border-2 border-gray-300 rounded-lg hover:bg-blue-100">${option}</button>`;
+            });
+
+            exerciseContent.innerHTML = `
+                <p class="text-sm text-gray-500 text-center mb-2">${exercise.structure}</p>
+                <h3 class="text-xl font-semibold text-center mb-6">${exercise.prompt}</h3>
+                <div class="text-2xl text-center my-8 p-4 bg-gray-50 rounded-lg">
+                    ${exercise.sentence[0]}
+                    <span id="blank1" class="inline-block w-32 border-b-2 border-gray-400 border-dashed">&nbsp;</span>
+                    ${exercise.sentence[1]}
+                    ${exercise.sentence[2] ? `<span id="blank2" class="inline-block w-32 border-b-2 border-gray-400 border-dashed">&nbsp;</span>` : ''}
+                    ${exercise.sentence[3] || ''}
+                </div>
+                <div class="text-center">
+                    ${optionsHTML}
+                </div>
+            `;
+
+            document.querySelectorAll('.option-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    const parts = button.textContent.split(', ');
+                    document.getElementById('blank1').textContent = parts[0];
+                    if (document.getElementById('blank2')) {
+                        document.getElementById('blank2').textContent = parts[1];
+                    }
+                    document.querySelectorAll('.option-button').forEach(btn => btn.classList.remove('bg-blue-200', 'border-blue-500'));
+                    button.classList.add('bg-blue-200', 'border-blue-500');
+                });
+            });
+        }
+
+        function renderOrderExercise(exercise) {
+            const shuffledWords = [...exercise.words].sort(() => Math.random() - 0.5);
+            let wordsHTML = '';
+            shuffledWords.forEach(word => {
+                wordsHTML += `<div class="word-tag bg-blue-100 p-2 rounded-md text-center font-semibold border-2 border-blue-200" draggable="true">${word}</div>`;
+            });
+
+            exerciseContent.innerHTML = `
+                <p class="text-sm text-gray-500 text-center mb-2">${exercise.structure}</p>
+                <h3 class="text-xl font-semibold text-center mb-6">${exercise.prompt}</h3>
+                <div id="sentence-drop-zone" class="p-4 bg-gray-50 rounded-lg border-2 border-gray-300 flex flex-wrap gap-2 mb-4"></div>
+                <div id="word-bank" class="p-4 flex flex-wrap gap-2 justify-center">
+                    ${wordsHTML}
+                </div>
+            `;
+
+            const dropZone = document.getElementById('sentence-drop-zone');
+            const wordBank = document.getElementById('word-bank');
+
+            [dropZone, wordBank].forEach(container => {
+                container.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    container.classList.add('drag-over');
+                });
+                container.addEventListener('dragleave', e => {
+                    container.classList.remove('drag-over');
+                });
+                container.addEventListener('drop', e => {
+                    e.preventDefault();
+                    container.classList.remove('drag-over');
+                    const draggedElementId = e.dataTransfer.getData('text/plain');
+                    const draggedElement = document.getElementById(draggedElementId);
+                    if (draggedElement) {
+                       container.appendChild(draggedElement);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.word-tag').forEach((word, index) => {
+                word.id = `word-${index}`; // Assign unique ID for drag-and-drop
+                word.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', e.target.id);
+                });
+            });
+        }
+
+        function checkAnswer() {
+            const exercise = exercises[currentExerciseIndex];
+            let isCorrect = false;
+
+            if (exercise.type === 'complete') {
+                const blank1 = document.getElementById('blank1').textContent.trim();
+                const blank2 = document.getElementById('blank2') ? document.getElementById('blank2').textContent.trim() : null;
+                
+                let userAnswer = blank1;
+                if (blank2) {
+                    userAnswer += ', ' + blank2;
+                }
+
+                if (userAnswer === exercise.correctAnswer) {
+                    isCorrect = true;
+                }
+            } else if (exercise.type === 'order') {
+                const dropZone = document.getElementById('sentence-drop-zone');
+                const words = Array.from(dropZone.children).map(child => child.textContent);
+                const userAnswer = words.join(' ');
+                if (userAnswer === exercise.correctAnswer) {
+                    isCorrect = true;
+                }
+            }
+
+            checkButton.disabled = true;
+            if (isCorrect) {
+                feedbackContainer.innerHTML = `<p class="text-green-600 font-bold text-center">Correct! Well done.</p>`;
+                activityContainer.classList.add('feedback-correct');
+            } else {
+                feedbackContainer.innerHTML = `<p class="text-red-600 font-bold text-center">Not quite. Try to remember the structure.</p>`;
+                activityContainer.classList.add('feedback-incorrect');
+            }
+
+            setTimeout(() => {
+                activityContainer.classList.remove('feedback-correct', 'feedback-incorrect');
+            }, 2000);
+
+            checkButton.classList.add('hidden');
+            nextButton.classList.remove('hidden');
+        }
+
+        checkButton.addEventListener('click', checkAnswer);
+
+        nextButton.addEventListener('click', () => {
+            currentExerciseIndex++;
+            loadExercise();
+        });
+
+        loadExercise();
+    </script>
+ <!-- INICIO: Bloque de Scripts de Firebase -->
+    <!-- Este es el bloque que debes agregar a TODOS tus archivos de actividades -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+      // Tu configuración de Firebase
+      const firebaseConfig = {
+        apiKey: "AIzaSyBGnah47_rUYheY4fWyHA8kN2Jomy5ypac",
+        authDomain: "curso-ingles-comercio.firebaseapp.com",
+        projectId: "curso-ingles-comercio",
+        storageBucket: "curso-ingles-comercio.firebasestorage.app",
+        messagingSenderId: "425163009811",
+        appId: "1:425163009811:web:7a24ab52b6f78230cf34e6",
+        measurementId: "G-KCB17D88C0"
+      };
+
+      // Inicializar Firebase
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+    </script>
+    <!-- FIN: Bloque de Scripts de Firebase -->
+</body>
+</html>
